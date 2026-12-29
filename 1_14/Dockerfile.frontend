@@ -1,1 +1,26 @@
 # use here COPY 1_12 .
+FROM ubuntu:latest
+WORKDIR /usr/scr/app
+
+# Copy project in
+COPY 1_12 .
+
+# Prerequisites
+RUN apt update && apt install -y curl
+RUN curl -sL https://deb.nodesource.com/setup_16.x | bash
+RUN apt install -y nodejs
+
+# Set environment variable for backend
+ENV REACT_APP_BACKEND_URL=http://127.0.0.1:8080 \
+    REQUEST_ORIGIN=http://127.0.0.1:5001
+#    REDIS_HOST=127.0.0.1 \
+#    POSTGRES_HOST=127.0.0.1
+
+# Install packages and build app
+RUN npm install
+RUN npm run build
+
+# Install serve and serve app
+RUN npm install -g serve
+EXPOSE 5001
+CMD ["serve", "-s", "-l", "5001", "build"]
